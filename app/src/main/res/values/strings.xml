@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ریاضی نهم</string>
+
+    <!-- Modules / Navigation -->
+    <string name="nav_calculator">ماشین‌حساب</string>
+    <string name="nav_algebra">حل معادله</string>
+    <string name="nav_sets">مجموعه‌ها</string>
+
+    <!-- Common Actions & History -->
+    <string name="action_calculate">محاسبه</string>
+    <string name="action_solve">حل</string>
+    <string name="action_visualize">رسم و حل</string>
+    <string name="action_clear">پاک کردن</string>
+    <string name="action_history">تاریخچه</string>
+    <string name="action_clear_all">پاک کردن همه</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_reuse">استفاده مجدد</string>
+    <string name="action_close">بستن</string>
+    <string name="history_empty">هنوز موردی در تاریخچه ثبت نشده است.</string>
+    <string name="history_title">تاریخچه محاسبات</string>
+    <string name="history_filter_all">همه</string>
+
+    <!-- Calculator -->
+    <string name="calc_title">ماشین‌حساب علمی</string>
+    <string name="calc_hint">عبارت ریاضی را وارد کنید</string>
+    <string name="calc_mode_fraction">کسری</string>
+    <string name="calc_mode_decimal">اعشاری</string>
+    <string name="calc_mode_scientific">نماد علمی</string>
+    <string name="calc_result_label">نتیجه</string>
+    <string name="calc_alt_decimal">معادل اعشاری</string>
+    <string name="calc_alt_fraction">معادل کسری</string>
+    <string name="calc_alt_scientific">نماد علمی</string>
+
+    <!-- Fraction Builder -->
+    <string name="fraction_builder_title">ساخت کسر</string>
+    <string name="fraction_numerator">صورت</string>
+    <string name="fraction_denominator">مخرج</string>
+    <string name="fraction_insert">درج کسر</string>
+    <string name="fraction_cancel">لغو</string>
+
+    <!-- Algebra Solver -->
+    <string name="algebra_title">حل‌کننده معادله و نامعادله</string>
+    <string name="algebra_hint">معادله، دستگاه یا قدرمطلق را وارد کنید</string>
+    <string name="algebra_new_line">خط جدید</string>
+    <string name="algebra_result_label">پاسخ نهایی</string>
+    <string name="algebra_no_solution">جواب ندارد</string>
+    <string name="algebra_infinite_solutions">بی‌شمار جواب دارد</string>
+    <string name="algebra_all_reals">تمام اعداد حقیقی (ℝ)</string>
+
+    <!-- Set & Inequality Visualizer -->
+    <string name="sets_title">مصورساز مجموعه‌ها و نامعادله‌ها</string>
+    <string name="sets_hint">عبارت مجموعه یا نامعادله را وارد کنید</string>
+    <string name="sets_result_label">مجموعه جواب</string>
+    <string name="sets_domain_label">دامنه</string>
+    <string name="sets_number_line_title">محور اعداد</string>
+    <string name="sets_zoom_in">بزرگ‌نمایی</string>
+    <string name="sets_zoom_out">کوچک‌نمایی</string>
+    <string name="sets_zoom_reset">بازنشانی محور</string>
+    <string name="sets_dense_rational_note">نقاط گویا (ℚ) در بازه متراکم هستند</string>
+    <string name="sets_discrete_note">نقاط گسسته</string>
+
+    <!-- Keyboard Controls -->
+    <string name="key_cursor_left">مکان‌نما به چپ</string>
+    <string name="key_cursor_right">مکان‌نما به راست</string>
+    <string name="key_backspace">حذف کاراکتر</string>
+    <string name="key_clear">پاک کردن کامل</string>
+    <string name="key_fraction_template">قالب کسر</string>
+
+    <!-- Errors -->
+    <string name="error_empty_input">لطفاً ابتدا عبارت را وارد کنید.</string>
+    <string name="error_syntax">ساختار عبارت نامعتبر است.</string>
+    <string name="error_division_by_zero">تقسیم بر صفر مجاز نیست.</string>
+    <string name="error_domain">مقدار خارج از دامنه تعریف است.</string>
+    <string name="error_unsupported">این عبارت در این بخش پشتیبانی نمی‌شود.</string>
+</resources>

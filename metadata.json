@@ -1,0 +1,6 @@
+{
+  "name": "ریاضی نهم",
+  "description": "ابزار ریاضی پایه نهم و سمپاد شامل ماشین‌حساب علمی، حل معادلات و مصورساز مجموعه‌ها به صورت آفلاین",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
