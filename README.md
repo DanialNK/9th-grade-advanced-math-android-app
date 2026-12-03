@@ -1,21 +1,11 @@
-***THIS ANDROID PROJECT WAS VIBECODED*** (sorry pal)
+***THIS ANDROID PROJECT WAS VIBECODED*** 
+(sorry pal)
 
 # Persian Grade 9 Mathematics Toolkit
 
 **A native Android mathematics toolkit for Iranian ninth-grade students, with a focus on Sampad-level mathematics.**
 
-Developed by **Danial**.
-
----
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Language-Kotlin-7F52FF?logo=kotlin&logoColor=white](https://img.shields.io/badge/Language-Kotlin-7F52FF?logo=kotlin\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Internet-Not%20Required-success](https://img.shields.io/badge/Internet-Not%20Required-success)" />
-\</p>
-
----
+Developed by **Danial Hosseini**
 
 ## Overview
 
@@ -188,7 +178,7 @@ Student developer interested in programming, mathematics, and software developme
 
 ## License
 
-No license has been specified yet.
+MIT License
 
 ---
 
