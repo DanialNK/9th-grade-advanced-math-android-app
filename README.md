@@ -170,7 +170,7 @@ app/build/outputs/apk/debug/app-debug.apk
 
 ## Developer
 
-**Danial**
+**Danial Hosseini**
 
 Student developer interested in programming, mathematics, and software development.
 
@@ -178,8 +178,10 @@ Student developer interested in programming, mathematics, and software developme
 
 ## License
 
-MIT License
+This project is licensed under the MIT License.
+
+Copyright (c) 2026 Danial Hosseini
+
+See [LICENSE](LICENSE) for details.
 
 ---
-
-\<p align="center">   \<sub>Developed with Kotlin and Jetpack Compose.\</sub> \</p>
