@@ -258,27 +258,27 @@ private fun AlgebraSymbolRows(
             SymbolKey("x", "x", 0, onInsert, Modifier.weight(1f), "key_var_x", isHighlightVar = true, height = symHeight)
             SymbolKey("y", "y", 0, onInsert, Modifier.weight(1f), "key_var_y", isHighlightVar = true, height = symHeight)
             SymbolKey("z", "z", 0, onInsert, Modifier.weight(1f), "key_var_z", isHighlightVar = true, height = symHeight)
+            SymbolKey("a", "a", 0, onInsert, Modifier.weight(1f), "key_var_a", isHighlightVar = true, height = symHeight)
+            SymbolKey("b", "b", 0, onInsert, Modifier.weight(1f), "key_var_b", isHighlightVar = true, height = symHeight)
             TextKeyButton(
                 label = "|x|",
                 style = KeyStyle.SYMBOL,
                 onClick = onWrapAbs,
                 height = symHeight,
-                modifier = Modifier.weight(1f).testTag("key_abs"),
+                modifier = Modifier.weight(1.05f).testTag("key_abs"),
             )
-            SymbolKey("(", "(", 0, onInsert, Modifier.weight(0.85f), "key_lparen", height = symHeight)
-            SymbolKey(")", ")", 0, onInsert, Modifier.weight(0.85f), "key_rparen", height = symHeight)
-            SymbolKey("√", "√()", 1, onInsert, Modifier.weight(0.9f), "key_sqrt", height = symHeight)
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             SymbolKey("=", " = ", 0, onInsert, Modifier.weight(1.1f), "key_eq", height = symHeight)
-            SymbolKey("<", " < ", 0, onInsert, Modifier.weight(1f), "key_lt", height = symHeight)
-            SymbolKey(">", " > ", 0, onInsert, Modifier.weight(1f), "key_gt", height = symHeight)
-            SymbolKey("≤", " ≤ ", 0, onInsert, Modifier.weight(1f), "key_le", height = symHeight)
-            SymbolKey("≥", " ≥ ", 0, onInsert, Modifier.weight(1f), "key_ge", height = symHeight)
-            SymbolKey("≠", " ≠ ", 0, onInsert, Modifier.weight(1f), "key_neq", height = symHeight)
+            SymbolKey("(", "(", 0, onInsert, Modifier.weight(0.9f), "key_lparen", height = symHeight)
+            SymbolKey(")", ")", 0, onInsert, Modifier.weight(0.9f), "key_rparen", height = symHeight)
+            SymbolKey("x²", "^2", 0, onInsert, Modifier.weight(1f), "key_sq", height = symHeight)
+            SymbolKey("xⁿ", "^()", 1, onInsert, Modifier.weight(1f), "key_pow", height = symHeight)
+            SymbolKey(";", "; ", 0, onInsert, Modifier.weight(0.9f), "key_semicolon", height = symHeight)
+            SymbolKey("√", "√()", 1, onInsert, Modifier.weight(0.95f), "key_sqrt", height = symHeight)
         }
     }
 }

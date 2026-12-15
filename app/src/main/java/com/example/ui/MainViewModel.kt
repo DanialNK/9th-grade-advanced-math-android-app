@@ -8,7 +8,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.HistoryEntry
 import com.example.data.HistoryModule
 import com.example.data.HistoryRepository
+import com.example.data.SettingsRepository
+import com.example.math.AlgebraMode
 import com.example.math.AlgebraResult
+import com.example.math.AlgebraSolutionStep
 import com.example.math.AlgebraSolverEngine
 import com.example.math.CalcDisplayMode
 import com.example.math.CalculatorEngine
@@ -52,7 +55,10 @@ data class CalculatorUiState(
 
 data class AlgebraUiState(
     val input: TextFieldValue = TextFieldValue(""),
+    val mode: AlgebraMode = AlgebraMode.AUTO,
+    val showSteps: Boolean = false,
     val result: AlgebraResult? = null,
+    val steps: List<AlgebraSolutionStep> = emptyList(),
     val errorMessage: String? = null,
 )
 
@@ -65,6 +71,7 @@ data class SetVisualizerUiState(
 
 class MainViewModel(
     private val historyRepository: HistoryRepository,
+    private val settingsRepository: SettingsRepository = SettingsRepository(),
 ) : ViewModel() {
 
     private val _activeModule = MutableStateFlow(AppModule.CALCULATOR)
@@ -73,7 +80,9 @@ class MainViewModel(
     private val _calcState = MutableStateFlow(CalculatorUiState())
     val calcState: StateFlow<CalculatorUiState> = _calcState.asStateFlow()
 
-    private val _algebraState = MutableStateFlow(AlgebraUiState())
+    private val _algebraState = MutableStateFlow(
+        AlgebraUiState(showSteps = settingsRepository.showAlgebraSteps.value)
+    )
     val algebraState: StateFlow<AlgebraUiState> = _algebraState.asStateFlow()
 
     private val _setsState = MutableStateFlow(SetVisualizerUiState())
@@ -161,6 +170,44 @@ class MainViewModel(
 
     fun setCalcDisplayMode(mode: CalcDisplayMode) {
         _calcState.update { it.copy(displayMode = mode) }
+    }
+
+    fun setAlgebraMode(mode: AlgebraMode) {
+        val current = _algebraState.value
+        _algebraState.update { it.copy(mode = mode, errorMessage = null) }
+        if (current.result != null && current.input.text.isNotBlank()) {
+            solveAlgebra()
+        }
+    }
+
+    fun setShowAlgebraSteps(enabled: Boolean) {
+        settingsRepository.setShowAlgebraSteps(enabled)
+        val current = _algebraState.value
+        if (!enabled) {
+            _algebraState.update { it.copy(showSteps = false, steps = emptyList()) }
+            return
+        }
+        if (current.input.text.isNotBlank() && current.result != null) {
+            try {
+                val response = AlgebraSolverEngine.solveWithSteps(
+                    rawInput = current.input.text.trim(),
+                    mode = current.mode,
+                    includeSteps = true,
+                )
+                _algebraState.update {
+                    it.copy(
+                        showSteps = true,
+                        result = response.result,
+                        steps = response.steps,
+                        errorMessage = null,
+                    )
+                }
+            } catch (_: Exception) {
+                _algebraState.update { it.copy(showSteps = true) }
+            }
+        } else {
+            _algebraState.update { it.copy(showSteps = true) }
+        }
     }
 
     fun selectSetDomain(domain: NumberDomain) {
@@ -274,7 +321,7 @@ class MainViewModel(
                 it.copy(input = TextFieldValue(""), result = null, errorMessage = null)
             }
             AppModule.ALGEBRA -> _algebraState.update {
-                it.copy(input = TextFieldValue(""), result = null, errorMessage = null)
+                it.copy(input = TextFieldValue(""), result = null, steps = emptyList(), errorMessage = null)
             }
             AppModule.SETS -> _setsState.update {
                 it.copy(input = TextFieldValue(""), result = null, errorMessage = null)
@@ -350,12 +397,23 @@ class MainViewModel(
     }
 
     fun solveAlgebra() {
-        val expr = _algebraState.value.input.text.trim()
+        val state = _algebraState.value
+        val expr = state.input.text.trim()
         try {
-            val res = AlgebraSolverEngine.solve(expr)
-            _algebraState.update { it.copy(result = res, errorMessage = null) }
+            val response = AlgebraSolverEngine.solveWithSteps(
+                rawInput = expr,
+                mode = state.mode,
+                includeSteps = state.showSteps,
+            )
+            _algebraState.update {
+                it.copy(
+                    result = response.result,
+                    steps = response.steps,
+                    errorMessage = null,
+                )
+            }
             viewModelScope.launch {
-                historyRepository.saveEntry(HistoryModule.ALGEBRA, expr, res.formatDisplay())
+                historyRepository.saveEntry(HistoryModule.ALGEBRA, expr, response.result.formatDisplay())
             }
         } catch (e: MathEvalException) {
             _algebraState.update { it.copy(errorMessage = e.persianMessage) }
@@ -385,10 +443,13 @@ class MainViewModel(
         }
     }
 
-    class Factory(private val repository: HistoryRepository) : ViewModelProvider.Factory {
+    class Factory(
+        private val repository: HistoryRepository,
+        private val settingsRepository: SettingsRepository = SettingsRepository(),
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return MainViewModel(repository) as T
+            return MainViewModel(repository, settingsRepository) as T
         }
     }
 }

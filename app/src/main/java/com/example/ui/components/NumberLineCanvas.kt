@@ -4,7 +4,8 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,12 +25,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -40,9 +43,12 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -54,14 +60,51 @@ import com.example.ui.theme.CrimsonRed
 import com.example.ui.theme.DarkBorder
 import com.example.ui.theme.DarkSurface
 import com.example.ui.theme.DarkSurfaceElevated
-import com.example.ui.theme.MutedGray
 import com.example.ui.theme.NeutralGray
 import com.example.ui.theme.PureBlack
 import com.example.ui.theme.PureWhite
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.hypot
 import kotlin.math.log10
 import kotlin.math.pow
+
+@Stable
+internal class NumberLineViewportState(
+    initialMin: Double,
+    initialMax: Double,
+) {
+    var viewMin by mutableDoubleStateOf(initialMin)
+        private set
+    var viewMax by mutableDoubleStateOf(initialMax)
+        private set
+
+    fun reset(min: Double, max: Double) {
+        viewMin = min
+        viewMax = max
+    }
+
+    fun panByPixels(dragPx: Float, usableWidthPx: Float) {
+        if (usableWidthPx <= 1f || dragPx == 0f || dragPx.isNaN()) return
+        val span = (viewMax - viewMin).coerceAtLeast(1e-6)
+        val deltaUnits = -(dragPx / usableWidthPx) * span
+        val nextMin = (viewMin + deltaUnits).coerceIn(-1_000_000.0, 1_000_000.0 - span)
+        viewMin = nextMin
+        viewMax = nextMin + span
+    }
+
+    fun zoomBy(scaleFactor: Float, focalFraction: Double = 0.5) {
+        if (scaleFactor <= 0f || scaleFactor.isNaN()) return
+        val oldSpan = (viewMax - viewMin).coerceAtLeast(1e-6)
+        val newSpan = (oldSpan / scaleFactor).coerceIn(0.4, 2000.0)
+        val clampedFrac = focalFraction.coerceIn(0.0, 1.0)
+        val focalValue = viewMin + clampedFrac * oldSpan
+        val nextMin = (focalValue - clampedFrac * newSpan).coerceIn(-1_000_000.0, 1_000_000.0 - newSpan)
+        viewMin = nextMin
+        viewMax = nextMin + newSpan
+    }
+}
 
 @Composable
 fun NumberLineCard(
@@ -70,12 +113,10 @@ fun NumberLineCard(
     modifier: Modifier = Modifier,
 ) {
     val autoRange = remember(mathSet) { computeInitialRange(mathSet) }
-    var viewMin by remember(mathSet) { mutableDoubleStateOf(autoRange.first) }
-    var viewMax by remember(mathSet) { mutableDoubleStateOf(autoRange.second) }
+    val viewport = remember(mathSet) { NumberLineViewportState(autoRange.first, autoRange.second) }
 
     LaunchedEffect(mathSet) {
-        viewMin = autoRange.first
-        viewMax = autoRange.second
+        viewport.reset(autoRange.first, autoRange.second)
     }
 
     Surface(
@@ -120,15 +161,8 @@ fun NumberLineCard(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     IconButton(
-                        onClick = {
-                            val center = (viewMin + viewMax) / 2.0
-                            val half = ((viewMax - viewMin) / 2.0) * 0.7
-                            if (half >= 0.5) {
-                                viewMin = center - half
-                                viewMax = center + half
-                            }
-                        },
-                        modifier = Modifier.size(40.dp).testTag("number_line_zoom_in"),
+                        onClick = { viewport.zoomBy(1.4f) },
+                        modifier = Modifier.size(48.dp).testTag("number_line_zoom_in"),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
@@ -137,15 +171,8 @@ fun NumberLineCard(
                         )
                     }
                     IconButton(
-                        onClick = {
-                            val center = (viewMin + viewMax) / 2.0
-                            val half = ((viewMax - viewMin) / 2.0) * 1.4
-                            if (half <= 1000.0) {
-                                viewMin = center - half
-                                viewMax = center + half
-                            }
-                        },
-                        modifier = Modifier.size(40.dp).testTag("number_line_zoom_out"),
+                        onClick = { viewport.zoomBy(1f / 1.4f) },
+                        modifier = Modifier.size(48.dp).testTag("number_line_zoom_out"),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Remove,
@@ -154,11 +181,8 @@ fun NumberLineCard(
                         )
                     }
                     IconButton(
-                        onClick = {
-                            viewMin = autoRange.first
-                            viewMax = autoRange.second
-                        },
-                        modifier = Modifier.size(40.dp).testTag("number_line_reset"),
+                        onClick = { viewport.reset(autoRange.first, autoRange.second) },
+                        modifier = Modifier.size(48.dp).testTag("number_line_reset"),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
@@ -178,24 +202,91 @@ fun NumberLineCard(
                     Canvas(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(144.dp)
+                            .height(156.dp)
+                            .clipToBounds()
+                            .semantics {
+                                stateDescription = String.format(
+                                    java.util.Locale.US,
+                                    "%.2f..%.2f",
+                                    viewport.viewMin,
+                                    viewport.viewMax,
+                                )
+                            }
                             .testTag("number_line_canvas")
-                            .pointerInput(viewMin, viewMax) {
-                                detectHorizontalDragGestures { change, dragAmount ->
-                                    change.consume()
-                                    val span = viewMax - viewMin
-                                    val padPx = 28.dp.toPx()
-                                    val usableWidth = (size.width - 2 * padPx).coerceAtLeast(1f)
-                                    val deltaUnits = -(dragAmount / usableWidth) * span
-                                    viewMin += deltaUnits
-                                    viewMax += deltaUnits
+                            .pointerInput(viewport) {
+                                val padPx = 28.dp.toPx()
+                                val slop = viewConfiguration.touchSlop
+                                awaitEachGesture {
+                                    val firstDown = awaitFirstDown(requireUnconsumed = false)
+                                    var panLocked = false
+                                    var totalDx = 0f
+                                    var totalDy = 0f
+                                    var prevCentroid = firstDown.position
+                                    var prevSpanPx = 0f
+                                    var wasMultiTouch = false
+
+                                    while (true) {
+                                        val event = awaitPointerEvent()
+                                        val pressed = event.changes.filter { it.pressed }
+                                        if (pressed.isEmpty()) break
+
+                                        val usableWidth = (size.width - 2f * padPx).coerceAtLeast(1f)
+
+                                        if (pressed.size >= 2) {
+                                            val p0 = pressed[0].position
+                                            val p1 = pressed[1].position
+                                            val centroid = (p0 + p1) / 2f
+                                            val spanPx = hypot(
+                                                (p1.x - p0.x).toDouble(),
+                                                (p1.y - p0.y).toDouble(),
+                                            ).toFloat()
+
+                                            if (wasMultiTouch && prevSpanPx > 10f && spanPx > 10f) {
+                                                val zoom = spanPx / prevSpanPx
+                                                val focalFrac = ((centroid.x - padPx) / usableWidth).toDouble()
+                                                viewport.zoomBy(zoom, focalFrac)
+                                                viewport.panByPixels(centroid.x - prevCentroid.x, usableWidth)
+                                            }
+                                            wasMultiTouch = true
+                                            panLocked = true
+                                            prevCentroid = centroid
+                                            prevSpanPx = spanPx
+                                            pressed.forEach { it.consume() }
+                                        } else {
+                                            val change = pressed[0]
+                                            if (wasMultiTouch) {
+                                                wasMultiTouch = false
+                                                prevCentroid = change.position
+                                                continue
+                                            }
+                                            val delta = change.positionChange()
+                                            if (!panLocked) {
+                                                totalDx += delta.x
+                                                totalDy += delta.y
+                                                val absDx = abs(totalDx)
+                                                val absDy = abs(totalDy)
+                                                if (absDx > slop * 0.5f && absDx >= absDy * 0.6f) {
+                                                    panLocked = true
+                                                    viewport.panByPixels(totalDx, usableWidth)
+                                                    change.consume()
+                                                } else if (absDy > slop * 1.5f && absDy > absDx * 1.8f) {
+                                                    break
+                                                }
+                                            } else {
+                                                if (delta.x != 0f) {
+                                                    viewport.panByPixels(delta.x, usableWidth)
+                                                }
+                                                change.consume()
+                                            }
+                                        }
+                                    }
                                 }
                             },
                     ) {
                         drawNumberLine(
                             mathSet = mathSet,
-                            viewMin = viewMin,
-                            viewMax = viewMax,
+                            viewMin = viewport.viewMin,
+                            viewMax = viewport.viewMax,
                         )
                     }
                 }
@@ -237,7 +328,7 @@ private fun chooseTickStep(span: Double): Double {
         else -> 10.0
     }
     val step = nice * mag
-    return if (step < 0.5) 0.5 else step
+    return if (step < 0.05) 0.05 else step
 }
 
 private fun DrawScope.drawNumberLine(
@@ -565,6 +656,11 @@ private fun formatTickLabel(value: Double): String {
     return if (kotlin.math.abs(value - rounded) < 1e-6) {
         rounded.toLong().toString()
     } else {
-        String.format(java.util.Locale.US, "%.1f", value)
+        val oneDec = kotlin.math.round(value * 10.0) / 10.0
+        if (kotlin.math.abs(value - oneDec) < 1e-6) {
+            String.format(java.util.Locale.US, "%.1f", oneDec)
+        } else {
+            String.format(java.util.Locale.US, "%.2f", value)
+        }
     }
 }

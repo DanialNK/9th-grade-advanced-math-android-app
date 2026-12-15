@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Surface
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Functions
@@ -212,91 +214,98 @@ fun RiaziNohomApp(
         } else {
             Scaffold(
                 containerColor = PureBlack,
-                contentWindowInsets = WindowInsets.statusBars,
+                contentWindowInsets = WindowInsets.systemBars,
                 topBar = {
-                    Column {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .windowInsetsPadding(WindowInsets.statusBars)
-                                .height(48.dp)
-                                .padding(horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            IconButton(
-                                onClick = { isKeyboardVisible = !isKeyboardVisible },
-                                modifier = Modifier.testTag("toggle_keyboard_button"),
+                    Surface(color = PureBlack) {
+                        Column {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .windowInsetsPadding(WindowInsets.statusBars)
+                                    .height(48.dp)
+                                    .padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                Icon(
-                                    imageVector = if (isKeyboardVisible) {
-                                        Icons.Default.KeyboardHide
-                                    } else {
-                                        Icons.Default.Keyboard
-                                    },
-                                    contentDescription = if (isKeyboardVisible) "پنهان کردن صفحه‌کلید" else "نمایش صفحه‌کلید",
-                                    tint = NeutralGray,
-                                    modifier = Modifier.size(22.dp),
+                                IconButton(
+                                    onClick = { isKeyboardVisible = !isKeyboardVisible },
+                                    modifier = Modifier.testTag("toggle_keyboard_button"),
+                                ) {
+                                    Icon(
+                                        imageVector = if (isKeyboardVisible) {
+                                            Icons.Default.KeyboardHide
+                                        } else {
+                                            Icons.Default.Keyboard
+                                        },
+                                        contentDescription = if (isKeyboardVisible) "پنهان کردن صفحه‌کلید" else "نمایش صفحه‌کلید",
+                                        tint = NeutralGray,
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                }
+                                Text(
+                                    text = moduleTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PureWhite,
                                 )
+                                IconButton(
+                                    onClick = { viewModel.openHistory(activeModule.historyModule) },
+                                    modifier = Modifier.testTag("open_history_button"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.History,
+                                        contentDescription = stringResource(R.string.action_history),
+                                        tint = PureWhite,
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                }
                             }
-                            Text(
-                                text = moduleTitle,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = PureWhite,
-                            )
-                            IconButton(
-                                onClick = { viewModel.openHistory(activeModule.historyModule) },
-                                modifier = Modifier.testTag("open_history_button"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.History,
-                                    contentDescription = stringResource(R.string.action_history),
-                                    tint = PureWhite,
-                                    modifier = Modifier.size(22.dp),
-                                )
-                            }
+                            HorizontalDivider(color = DarkBorder)
                         }
-                        HorizontalDivider(color = DarkBorder)
                     }
                 },
                 bottomBar = {
-                    NavigationBar(
-                        containerColor = NearBlack,
-                        contentColor = PureWhite,
-                        windowInsets = WindowInsets.navigationBars,
-                        modifier = Modifier.height(64.dp),
-                    ) {
-                        AppModule.entries.forEach { mod ->
-                            val selected = activeModule == mod
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = {
-                                    viewModel.selectModule(mod)
-                                    isKeyboardVisible = true
-                                },
-                                icon = {
-                                    Icon(
-                                        imageVector = moduleIcon(mod, selected),
-                                        contentDescription = mod.title,
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        text = mod.title,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1,
-                                    )
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = PureWhite,
-                                    selectedTextColor = CrimsonRed,
-                                    indicatorColor = CrimsonRedSoft,
-                                    unselectedIconColor = NeutralGray,
-                                    unselectedTextColor = NeutralGray,
-                                ),
-                                modifier = Modifier.testTag("nav_${mod.name}"),
-                            )
+                    Column {
+                        HorizontalDivider(color = DarkBorder)
+                        NavigationBar(
+                            containerColor = NearBlack,
+                            contentColor = PureWhite,
+                            windowInsets = WindowInsets.navigationBars,
+                            modifier = Modifier.testTag("bottom_nav_bar"),
+                        ) {
+                            AppModule.entries.forEach { mod ->
+                                val selected = activeModule == mod
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = {
+                                        viewModel.selectModule(mod)
+                                        isKeyboardVisible = true
+                                    },
+                                    alwaysShowLabel = true,
+                                    icon = {
+                                        Icon(
+                                            imageVector = moduleIcon(mod, selected),
+                                            contentDescription = mod.title,
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = mod.title,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                        )
+                                    },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = PureWhite,
+                                        selectedTextColor = CrimsonRed,
+                                        indicatorColor = CrimsonRedSoft,
+                                        unselectedIconColor = NeutralGray,
+                                        unselectedTextColor = NeutralGray,
+                                    ),
+                                    modifier = Modifier.testTag("nav_${mod.name}"),
+                                )
+                            }
                         }
                     }
                 },
@@ -369,6 +378,8 @@ private fun ActiveModuleDisplayPane(
         AppModule.ALGEBRA -> AlgebraDisplayPane(
             state = algebraState,
             onInputChange = viewModel::updateAlgebraInput,
+            onModeChange = viewModel::setAlgebraMode,
+            onToggleShowSteps = viewModel::setShowAlgebraSteps,
         )
         AppModule.SETS -> SetVisualizerDisplayPane(
             state = setsState,
