@@ -127,7 +127,7 @@
 ابتدا مخزن را دریافت کنید:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone [YOUR_REPOSITORY_URL](https://github.com/DanialNK/9th-grade-advanced-math-android-app)
 ```
 
 سپس پروژه را در Android Studio باز کنید.
@@ -293,7 +293,7 @@ This project brings together several mathematical tools in one simple and access
 Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone [YOUR_REPOSITORY_URL](https://github.com/DanialNK/9th-grade-advanced-math-android-app)
 ```
 
 Open the project in Android Studio.
