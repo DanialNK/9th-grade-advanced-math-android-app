@@ -99,15 +99,38 @@ data class MathSet(
     }
 
     fun difference(other: MathSet): MathSet {
-        // Approximate exact difference for Grade 9 sets:
-        // Remove continuous intervals / discrete points present in `other`.
+        // Remove continuous intervals / dense rational intervals / discrete points present in `other`.
         val compOtherReal = RealInterval.complement(other.realIntervals)
-        val newReal = if (other.realIntervals.isEmpty()) realIntervals
+        var newReal = if (other.realIntervals.isEmpty()) realIntervals
         else RealInterval.intersectLists(realIntervals, compOtherReal)
 
         val compOtherRatAndReal = RealInterval.complement(other.realIntervals + other.rationalIntervals)
-        val newRat = if (other.realIntervals.isEmpty() && other.rationalIntervals.isEmpty()) rationalIntervals
+        var newRat = if (other.realIntervals.isEmpty() && other.rationalIntervals.isEmpty()) rationalIntervals
         else RealInterval.intersectLists(rationalIntervals, compOtherRatAndReal)
+
+        // Subtract points in other.discretePoints and bounded other.integerIntervals from newReal & newRat
+        val removablePoints = mutableListOf<BigRational>()
+        removablePoints.addAll(other.discretePoints)
+        for (iv in other.integerIntervals) {
+            val lo = iv.lower
+            val hi = iv.upper
+            if (lo != null && hi != null && (hi.num - lo.num) <= BigInteger.valueOf(200)) {
+                var cur = lo.num
+                while (cur <= hi.num) {
+                    removablePoints.add(BigRational.of(cur))
+                    cur += BigInteger.ONE
+                }
+            }
+        }
+        if (removablePoints.isNotEmpty() && (newReal.isNotEmpty() || newRat.isNotEmpty())) {
+            val excludedIntervals = RealInterval.complement(removablePoints.map { RealInterval.point(it) })
+            if (newReal.isNotEmpty()) {
+                newReal = RealInterval.intersectLists(newReal, excludedIntervals)
+            }
+            if (newRat.isNotEmpty()) {
+                newRat = RealInterval.intersectLists(newRat, excludedIntervals)
+            }
+        }
 
         // Subtract points in other.discretePoints or other.integerIntervals from integerIntervals
         var newInt = if (other.realIntervals.isEmpty() && other.rationalIntervals.isEmpty() && other.integerIntervals.isEmpty()) {
@@ -116,7 +139,6 @@ data class MathSet(
             val compAll = RealInterval.complement(other.realIntervals + other.rationalIntervals + other.integerIntervals)
             RealInterval.intersectLists(integerIntervals, compAll)
         }
-        // Also subtract integer points in other.discretePoints from newInt
         for (pt in other.discretePoints) {
             if (pt.isInteger) {
                 val excludingPt = listOf(
@@ -126,7 +148,6 @@ data class MathSet(
                 newInt = RealInterval.intersectLists(newInt, excludingPt)
             }
         }
-        // Also subtract integer points in other.integerIntervals/discretePoints from newReal & newRat if finite/discrete
         val newPts = discretePoints.filterTo(sortedSetOf()) { !other.containsPoint(it) }
         return MathSet(newReal, newRat, newInt, newPts).normalized()
     }

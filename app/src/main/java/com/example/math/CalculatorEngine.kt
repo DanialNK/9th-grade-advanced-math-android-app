@@ -409,10 +409,15 @@ object CalculatorEngine {
                 CalcValue.SqrtVal(a.value * b.rationalPart, a.value * b.coeff, b.radicand)
             a is CalcValue.SqrtVal && b is CalcValue.RationalVal ->
                 CalcValue.SqrtVal(a.rationalPart * b.value, a.coeff * b.value, a.radicand)
+            a is CalcValue.SqrtVal && b is CalcValue.SqrtVal && a.radicand == b.radicand -> {
+                val r = BigRational.of(a.radicand)
+                val rat = a.rationalPart * b.rationalPart + a.coeff * b.coeff * r
+                val radCoeff = a.rationalPart * b.coeff + b.rationalPart * a.coeff
+                if (radCoeff.isZero) CalcValue.RationalVal(rat)
+                else CalcValue.SqrtVal(rat, radCoeff, a.radicand)
+            }
             a is CalcValue.SqrtVal && b is CalcValue.SqrtVal &&
                 a.rationalPart.isZero && b.rationalPart.isZero -> {
-                val combined = (a.coeff * b.coeff) * BigRational.of(a.radicand * b.radicand)
-                // Simplify (a*b) * sqrt(r1 * r2)
                 val inner = a.radicand * b.radicand
                 val simplified = BigRational.simplifySqrt(BigRational.of(inner))
                 if (simplified != null) {
@@ -441,6 +446,22 @@ object CalculatorEngine {
                 CalcValue.SqrtVal(a.rationalPart / b.value, a.coeff / b.value, a.radicand)
             a is CalcValue.PiVal && b is CalcValue.RationalVal ->
                 CalcValue.PiVal(a.rationalPart / b.value, a.piCoeff / b.value)
+            b is CalcValue.SqrtVal && b.rationalPart.isZero &&
+                (a is CalcValue.RationalVal || (a is CalcValue.SqrtVal && a.rationalPart.isZero)) -> {
+                val conj = CalcValue.SqrtVal(BigRational.ZERO, BigRational.ONE, b.radicand)
+                val newNum = mulValues(a, conj)
+                val newDen = b.coeff * BigRational.of(b.radicand)
+                divValues(newNum, CalcValue.RationalVal(newDen))
+            }
+            b is CalcValue.SqrtVal && !b.rationalPart.isZero &&
+                (a is CalcValue.RationalVal || (a is CalcValue.SqrtVal && a.radicand == b.radicand)) -> {
+                val r = BigRational.of(b.radicand)
+                val norm = b.rationalPart * b.rationalPart - b.coeff * b.coeff * r
+                if (norm.isZero) throw MathEvalException.DivisionByZero()
+                val conj = CalcValue.SqrtVal(b.rationalPart, -b.coeff, b.radicand)
+                val newNum = mulValues(a, conj)
+                divValues(newNum, CalcValue.RationalVal(norm))
+            }
             else -> CalcValue.DecimalVal(
                 a.toBigDecimal().divide(bBd, 16, RoundingMode.HALF_UP)
             )
@@ -465,6 +486,18 @@ object CalculatorEngine {
                             val radPow = BigRational.of(base.radicand).pow((intExp - 1) / 2)
                             CalcValue.SqrtVal(BigRational.ZERO, coeffPow * radPow, base.radicand)
                         }
+                    }
+                    if (base is CalcValue.SqrtVal && abs(intExp) <= 30) {
+                        if (intExp == 0) return CalcValue.RationalVal(BigRational.ONE)
+                        var acc: CalcValue = CalcValue.RationalVal(BigRational.ONE)
+                        var cur: CalcValue = base
+                        var e = abs(intExp)
+                        while (e > 0) {
+                            if ((e and 1) == 1) acc = mulValues(acc, cur)
+                            e = e shr 1
+                            if (e > 0) cur = mulValues(cur, cur)
+                        }
+                        return if (intExp < 0) divValues(CalcValue.RationalVal(BigRational.ONE), acc) else acc
                     }
                 }
             } else if (base is CalcValue.RationalVal && rExp.den <= BigInteger.valueOf(12)) {

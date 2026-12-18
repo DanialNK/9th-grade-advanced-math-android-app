@@ -99,7 +99,8 @@ data class BigRational private constructor(
 
     fun toScientificString(sigFigs: Int = 10): String {
         if (isZero) return "0"
-        val bd = toBigDecimal(maxOf(sigFigs + 4, 16))
+        val mc = MathContext(maxOf(sigFigs + 6, 16), RoundingMode.HALF_UP)
+        val bd = BigDecimal(num).divide(BigDecimal(den), mc)
         return formatBigDecimalScientific(bd, sigFigs)
     }
 

@@ -767,9 +767,9 @@ object AlgebraSolverEngine {
         val targetExpr = SymExprParser.parseExpression(plainExprLines.first())
         val steps = mutableListOf<AlgebraSolutionStep>()
 
-        // Substitution case: e.g. `3x + 5; x = 2` or `x = 2; y = -1; x^2 + 2xy`
+        // Substitution case: e.g. `3x + 5; x = 2` or `y = x + 1; x = 2; y + x`
         if (assignmentLines.isNotEmpty()) {
-            val env = linkedMapOf<String, BigRational>()
+            val pending = mutableListOf<Pair<String, SymExpr>>()
             for (chain in assignmentLines) {
                 if (chain.size != 1) {
                     throw MathEvalException.SyntaxError("ساختار مقداردهی متغیر نامعتبر است.")
@@ -777,8 +777,29 @@ object AlgebraSolverEngine {
                 val seg = chain.first()
                 val varNode = seg.left as? SymExpr.Var
                     ?: throw MathEvalException.SyntaxError("در جایگذاری، سمت چپ باید نام یک متغیر باشد (مانند x = 2).")
-                val valRat = seg.right.evaluateAt(env)
-                env[varNode.name] = valRat
+                pending.add(varNode.name to seg.right)
+            }
+            val env = linkedMapOf<String, BigRational>()
+            var remaining = pending.toMutableList()
+            while (remaining.isNotEmpty()) {
+                var progressed = false
+                val nextRemaining = mutableListOf<Pair<String, SymExpr>>()
+                for ((name, rhsExpr) in remaining) {
+                    val needed = linkedSetOf<String>()
+                    rhsExpr.collectVariables(needed)
+                    if (needed.all { it in env }) {
+                        env[name] = rhsExpr.evaluateAt(env)
+                        progressed = true
+                    } else {
+                        nextRemaining.add(name to rhsExpr)
+                    }
+                }
+                if (!progressed) {
+                    val unresolved = nextRemaining.first().second
+                    // Triggers exact missing-variable error
+                    unresolved.evaluateAt(env)
+                }
+                remaining = nextRemaining
             }
 
             if (includeSteps) {
@@ -1466,7 +1487,13 @@ object AlgebraSolverEngine {
         val rMult = lhsRp.den.divRem1D(gDen, varName)!!.first
         val commonDen = (lhsRp.den * lMult).makeMonic1D(varName)
 
-        val clearedPoly = lhsRp.num * lMult - rhsRp.num * rMult
+        val rawCleared = lhsRp.num * lMult - rhsRp.num * rMult
+        val diffRp = (lhsRp - rhsRp).reduce()
+        val clearedPoly = if (rawCleared.degreeIn(varName) > 1 && diffRp.num.degreeIn(varName) <= 1) {
+            diffRp.num
+        } else {
+            rawCleared
+        }
 
         if (includeSteps) {
             val lNew = (lhsRp.num * lMult).format()
@@ -1478,6 +1505,14 @@ object AlgebraSolverEngine {
                     mathExpression = "$lNew = $rNew",
                 )
             )
+            if (clearedPoly != rawCleared) {
+                steps.add(
+                    AlgebraSolutionStep(
+                        description = "ساده‌سازی و حذف عبارت‌های متشابه دو طرف",
+                        mathExpression = "${clearedPoly.format()} = 0",
+                    )
+                )
+            }
         }
 
         val deg = clearedPoly.degreeIn(varName)

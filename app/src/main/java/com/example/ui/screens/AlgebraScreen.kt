@@ -13,9 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,9 +32,10 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.math.AlgebraMode
 import com.example.math.AlgebraResult
-import com.example.math.AlgebraSolutionStep
 import com.example.ui.AlgebraUiState
 import com.example.ui.components.MathExpressionField
+import com.example.ui.components.ShowStepsToggleCard
+import com.example.ui.components.SolutionStepsCard
 import com.example.ui.theme.CrimsonRed
 import com.example.ui.theme.CrimsonRedSoft
 import com.example.ui.theme.DarkBorder
@@ -45,7 +43,6 @@ import com.example.ui.theme.DarkSurface
 import com.example.ui.theme.DarkSurfaceElevated
 import com.example.ui.theme.MathFontFamily
 import com.example.ui.theme.NeutralGray
-import com.example.ui.theme.PureBlack
 import com.example.ui.theme.PureWhite
 
 @Composable
@@ -98,45 +95,12 @@ fun AlgebraDisplayPane(
             testTag = "algebra_input_field",
         )
 
-        // Optional Step-by-Step Solution Checkbox ("نمایش روش حل")
-        Surface(
-            onClick = { onToggleShowSteps(!state.showSteps) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .testTag("algebra_show_steps_toggle"),
-            shape = RoundedCornerShape(10.dp),
-            color = if (state.showSteps) CrimsonRedSoft.copy(alpha = 0.55f) else DarkSurfaceElevated,
-            border = BorderStroke(
-                width = 1.dp,
-                color = if (state.showSteps) CrimsonRed.copy(alpha = 0.65f) else DarkBorder,
-            ),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Checkbox(
-                    checked = state.showSteps,
-                    onCheckedChange = onToggleShowSteps,
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = CrimsonRed,
-                        uncheckedColor = NeutralGray,
-                        checkmarkColor = PureWhite,
-                    ),
-                    modifier = Modifier.testTag("algebra_show_steps_checkbox"),
-                )
-                Text(
-                    text = stringResource(R.string.algebra_show_steps),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (state.showSteps) FontWeight.SemiBold else FontWeight.Normal,
-                    color = PureWhite,
-                )
-            }
-        }
+        ShowStepsToggleCard(
+            checked = state.showSteps,
+            onCheckedChange = onToggleShowSteps,
+            toggleTestTag = "algebra_show_steps_toggle",
+            checkboxTestTag = "algebra_show_steps_checkbox",
+        )
 
         ErrorBanner(errorMessage = state.errorMessage, testTag = "algebra_error_text")
 
@@ -146,7 +110,10 @@ fun AlgebraDisplayPane(
                     AlgebraResultCard(res = res)
 
                     AnimatedVisibility(visible = state.showSteps && state.steps.isNotEmpty()) {
-                        AlgebraStepsCard(steps = state.steps)
+                        SolutionStepsCard(
+                            steps = state.steps,
+                            testTag = "algebra_steps_card",
+                        )
                     }
                 }
             }
@@ -262,71 +229,6 @@ private fun AlgebraResultCard(res: AlgebraResult) {
                                 .fillMaxWidth()
                                 .testTag("algebra_result_text"),
                         )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AlgebraStepsCard(steps: List<AlgebraSolutionStep>) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("algebra_steps_card"),
-        shape = MaterialTheme.shapes.medium,
-        color = DarkSurface,
-        border = BorderStroke(1.dp, DarkBorder),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.algebra_steps_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = CrimsonRed,
-            )
-            HorizontalDivider(color = DarkBorder)
-            steps.forEachIndexed { idx, step ->
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = "${idx + 1}. ${step.description}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = PureWhite,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    step.mathExpression?.let { math ->
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(8.dp),
-                            color = PureBlack,
-                            border = BorderStroke(1.dp, DarkSurfaceElevated),
-                        ) {
-                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                                Text(
-                                    text = math,
-                                    fontFamily = MathFontFamily,
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 15.sp,
-                                    lineHeight = 22.sp,
-                                    color = PureWhite,
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        textDirection = TextDirection.Ltr,
-                                    ),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                                )
-                            }
-                        }
                     }
                 }
             }

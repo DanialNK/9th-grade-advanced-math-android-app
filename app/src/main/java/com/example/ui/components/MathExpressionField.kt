@@ -243,7 +243,7 @@ private fun FractionSlotBox(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(34.dp)
+            .height(40.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(bgColor)
             .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))

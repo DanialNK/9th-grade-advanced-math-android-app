@@ -7,6 +7,8 @@ enum class HistoryModule(val persianTitle: String) {
     CALCULATOR("ماشین‌حساب"),
     ALGEBRA("حل معادله"),
     SET_VISUALIZER("مجموعه‌ها"),
+    REPEATING_DECIMAL("اعشار متناوب"),
+    RATIONALIZE("گویا کردن مخرج"),
 }
 
 @Entity(tableName = "history_entries")

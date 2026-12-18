@@ -1,16 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ریاضی نهم</string>
+    <string name="app_name">EMOM</string>
+
+    <!-- EMOM Branding & Dashboard -->
+    <string name="brand_emom_en">EMOM</string>
+    <string name="brand_emom_full_en">Educational Mathematics Operations MultiTool</string>
+    <string name="brand_emom_fa">اموم</string>
+    <string name="brand_emom_desc_fa">ابزار چندکاره کمک‌آموزشی عملیات ریاضی</string>
+    <string name="brand_version">v0.3.0-alpha</string>
+    <string name="dashboard_modules_title">ابزارهای ریاضی</string>
+    <string name="dashboard_offline_badge">کاملاً آفلاین</string>
+    <string name="action_back_to_dashboard">داشبورد</string>
+    <string name="cd_back_to_dashboard">بازگشت به داشبورد</string>
+
+    <!-- Dashboard Module Cards (English name + Persian subtitle) -->
+    <string name="module_calc_en">Scientific Calculator</string>
+    <string name="module_calc_fa">ماشین‌حساب علمی دقیق</string>
+    <string name="module_algebra_en">Algebra Solver</string>
+    <string name="module_algebra_fa">حل معادله و عبارات جبری</string>
+    <string name="module_sets_en">Set Visualizer</string>
+    <string name="module_sets_fa">مصورساز مجموعه‌ها و نامعادله‌ها</string>
+    <string name="module_repeating_en">Repeating Decimal to Fraction</string>
+    <string name="module_repeating_fa">تبدیل اعشار متناوب به کسر</string>
+    <string name="module_rationalize_en">Rationalize Denominator</string>
+    <string name="module_rationalize_fa">گویا کردن مخرج کسر</string>
 
     <!-- Modules / Navigation -->
     <string name="nav_calculator">ماشین‌حساب</string>
     <string name="nav_algebra">حل معادله</string>
     <string name="nav_sets">مجموعه‌ها</string>
+    <string name="nav_repeating">اعشار متناوب</string>
+    <string name="nav_rationalize">گویا کردن مخرج</string>
 
     <!-- Common Actions & History -->
     <string name="action_calculate">محاسبه</string>
     <string name="action_solve">حل</string>
     <string name="action_visualize">رسم و حل</string>
+    <string name="action_convert">تبدیل به کسر</string>
+    <string name="action_rationalize">گویا کردن</string>
     <string name="action_clear">پاک کردن</string>
     <string name="action_history">تاریخچه</string>
     <string name="action_clear_all">پاک کردن همه</string>
@@ -64,6 +91,29 @@
     <string name="sets_zoom_reset">بازنشانی محور</string>
     <string name="sets_dense_rational_note">نقاط گویا (ℚ) در بازه متراکم هستند</string>
     <string name="sets_discrete_note">نقاط گسسته</string>
+
+    <!-- Repeating Decimal to Fraction -->
+    <string name="repeating_title">تبدیل اعشار متناوب به کسر</string>
+    <string name="repeating_int_label">بخش صحیح</string>
+    <string name="repeating_nonrep_label">غیرتکراری (اختیاری)</string>
+    <string name="repeating_rep_label">بخش متناوب (تکرارشونده)</string>
+    <string name="repeating_sign_label">علامت</string>
+    <string name="repeating_preview_label">پیش‌نمایش عدد متناوب</string>
+    <string name="repeating_result_label">کسر ساده شده</string>
+    <string name="repeating_unsimplified_label">کسر اولیه (روش ۹ و ۰)</string>
+    <string name="repeating_decimal_eq_label">نمایش گسترده</string>
+    <string name="repeating_next_slot">بخش بعدی</string>
+
+    <!-- Rationalize Denominator -->
+    <string name="rationalize_title">گویا کردن مخرج کسر</string>
+    <string name="rationalize_num_label">صورت کسر</string>
+    <string name="rationalize_den_label">مخرج کسر</string>
+    <string name="rationalize_num_hint">مثلاً 1 یا 2 + √3</string>
+    <string name="rationalize_den_hint">مثلاً √2 یا √5 - √2</string>
+    <string name="rationalize_preview_label">کسر ورودی</string>
+    <string name="rationalize_result_label">عبارت گویاشده نهایی</string>
+    <string name="rationalize_already_rational_badge">مخرج از قبل گویا است</string>
+    <string name="rationalize_conjugate_label">عامل گویاکننده / مزدوج</string>
 
     <!-- Keyboard Controls -->
     <string name="key_cursor_left">مکان‌نما به چپ</string>

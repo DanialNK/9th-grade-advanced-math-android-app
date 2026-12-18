@@ -1,6 +1,6 @@
 {
-  "name": "ریاضی نهم",
-  "description": "ابزار ریاضی پایه نهم و سمپاد شامل ماشین‌حساب علمی، حل معادلات و مصورساز مجموعه‌ها به صورت آفلاین",
+  "name": "EMOM",
+  "description": "اموم (EMOM) — ابزار چندکاره کمک‌آموزشی عملیات ریاضی | Educational Mathematics Operations MultiTool",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -75,6 +75,8 @@ fun MathKeyboard(
     onClear: () -> Unit,
     onMoveCursor: (Int) -> Unit,
     onPrimaryAction: () -> Unit,
+    onSwitchSlot: () -> Unit = {},
+    repeatingQuickMode: Boolean = false,
     compact: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -121,25 +123,64 @@ fun MathKeyboard(
                             .weight(1f)
                             .testTag("key_cursor_right"),
                     )
-                    TextKeyButton(
-                        label = "□/□",
-                        style = KeyStyle.SYMBOL,
-                        onClick = onOpenFractionBuilder,
-                        height = symHeight,
-                        modifier = Modifier
-                            .weight(1.1f)
-                            .testTag("key_fraction_template"),
-                    )
-                    if (module != AppModule.CALCULATOR) {
-                        IconKeyButton(
-                            icon = Icons.AutoMirrored.Filled.KeyboardReturn,
-                            contentDescription = stringResource(R.string.algebra_new_line),
-                            onClick = { onInsert("\n", 0) },
-                            height = symHeight,
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("key_newline"),
-                        )
+                    when (module) {
+                        AppModule.CALCULATOR -> {
+                            TextKeyButton(
+                                label = "□/□",
+                                style = KeyStyle.SYMBOL,
+                                onClick = onOpenFractionBuilder,
+                                height = symHeight,
+                                modifier = Modifier
+                                    .weight(1.1f)
+                                    .testTag("key_fraction_template"),
+                            )
+                        }
+                        AppModule.ALGEBRA, AppModule.SETS -> {
+                            TextKeyButton(
+                                label = "□/□",
+                                style = KeyStyle.SYMBOL,
+                                onClick = onOpenFractionBuilder,
+                                height = symHeight,
+                                modifier = Modifier
+                                    .weight(1.1f)
+                                    .testTag("key_fraction_template"),
+                            )
+                            IconKeyButton(
+                                icon = Icons.AutoMirrored.Filled.KeyboardReturn,
+                                contentDescription = stringResource(R.string.algebra_new_line),
+                                onClick = { onInsert("\n", 0) },
+                                height = symHeight,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("key_newline"),
+                            )
+                        }
+                        AppModule.REPEATING_DECIMAL -> {
+                            if (!repeatingQuickMode) {
+                                TextKeyButton(
+                                    label = stringResource(R.string.repeating_next_slot),
+                                    style = KeyStyle.OPERATOR,
+                                    isPersianText = true,
+                                    onClick = onSwitchSlot,
+                                    height = symHeight,
+                                    modifier = Modifier
+                                        .weight(1.55f)
+                                        .testTag("key_repeating_next"),
+                                )
+                            }
+                        }
+                        AppModule.RATIONALIZE -> {
+                            TextKeyButton(
+                                label = "صورت / مخرج",
+                                style = KeyStyle.OPERATOR,
+                                isPersianText = true,
+                                onClick = onSwitchSlot,
+                                height = symHeight,
+                                modifier = Modifier
+                                    .weight(1.65f)
+                                    .testTag("key_rationalize_switch"),
+                            )
+                        }
                     }
                     IconKeyButton(
                         icon = Icons.AutoMirrored.Filled.Backspace,
@@ -180,6 +221,17 @@ fun MathKeyboard(
                         onInsert = onInsert,
                         onWrapAbs = onWrapAbs,
                     )
+                    AppModule.REPEATING_DECIMAL -> RepeatingSymbolRows(
+                        symHeight = symHeight,
+                        isQuickMode = repeatingQuickMode,
+                        onInsert = onInsert,
+                        onSwitchSlot = onSwitchSlot,
+                    )
+                    AppModule.RATIONALIZE -> RationalizeSymbolRows(
+                        symHeight = symHeight,
+                        onInsert = onInsert,
+                        onOpenFractionBuilder = onOpenFractionBuilder,
+                    )
                 }
 
                 // 3. Core Numeric & Arithmetic Pad
@@ -187,11 +239,15 @@ fun MathKeyboard(
                     AppModule.CALCULATOR -> "="
                     AppModule.ALGEBRA -> stringResource(R.string.action_solve)
                     AppModule.SETS -> stringResource(R.string.action_visualize)
+                    AppModule.REPEATING_DECIMAL -> stringResource(R.string.action_convert)
+                    AppModule.RATIONALIZE -> stringResource(R.string.action_rationalize)
                 }
                 val primaryTestTag = when (module) {
                     AppModule.CALCULATOR -> "key_calculate"
                     AppModule.ALGEBRA -> "key_solve"
                     AppModule.SETS -> "key_visualize"
+                    AppModule.REPEATING_DECIMAL -> "key_convert"
+                    AppModule.RATIONALIZE -> "key_rationalize"
                 }
 
                 NumericArithmeticPad(
@@ -388,6 +444,69 @@ private fun SetsSymbolRows(
 }
 
 @Composable
+private fun RepeatingSymbolRows(
+    symHeight: Dp,
+    isQuickMode: Boolean,
+    onInsert: (String, Int) -> Unit,
+    onSwitchSlot: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (isQuickMode) {
+            SymbolKey("(", "(", 0, onInsert, Modifier.weight(1f), "key_lparen", height = symHeight)
+            SymbolKey(")", ")", 0, onInsert, Modifier.weight(1f), "key_rparen", height = symHeight)
+            SymbolKey(".", ".", 0, onInsert, Modifier.weight(1f), "key_repeating_dot", height = symHeight)
+            SymbolKey("...", "...", 0, onInsert, Modifier.weight(1.1f), "key_ellipsis", height = symHeight)
+            SymbolKey("−", "-", 0, onInsert, Modifier.weight(1f), "key_repeating_sign_kb", height = symHeight)
+        } else {
+            TextKeyButton(
+                label = "− / +",
+                style = KeyStyle.SYMBOL,
+                onClick = { onInsert("−", 0) },
+                height = symHeight,
+                modifier = Modifier.weight(1f).testTag("key_repeating_sign_kb"),
+            )
+            SymbolKey("00", "00", 0, onInsert, Modifier.weight(1f), "key_00", height = symHeight)
+            TextKeyButton(
+                label = "بخش بعدی (.)",
+                style = KeyStyle.SYMBOL,
+                isPersianText = true,
+                onClick = onSwitchSlot,
+                height = symHeight,
+                modifier = Modifier.weight(1.6f).testTag("key_repeating_dot_next"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RationalizeSymbolRows(
+    symHeight: Dp,
+    onInsert: (String, Int) -> Unit,
+    onOpenFractionBuilder: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        SymbolKey("√", "√()", 1, onInsert, Modifier.weight(1.1f), "key_sqrt", isHighlightVar = true, height = symHeight)
+        SymbolKey("(", "(", 0, onInsert, Modifier.weight(0.95f), "key_lparen", height = symHeight)
+        SymbolKey(")", ")", 0, onInsert, Modifier.weight(0.95f), "key_rparen", height = symHeight)
+        SymbolKey("x²", "^2", 0, onInsert, Modifier.weight(1f), "key_sq", height = symHeight)
+        SymbolKey("xⁿ", "^()", 1, onInsert, Modifier.weight(1f), "key_pow", height = symHeight)
+        TextKeyButton(
+            label = "□/□",
+            style = KeyStyle.SYMBOL,
+            onClick = onOpenFractionBuilder,
+            height = symHeight,
+            modifier = Modifier.weight(1f).testTag("key_fraction_template"),
+        )
+    }
+}
+
+@Composable
 private fun NumericArithmeticPad(
     module: AppModule,
     numHeight: Dp,
@@ -396,6 +515,7 @@ private fun NumericArithmeticPad(
     onInsert: (String, Int) -> Unit,
     onPrimaryAction: () -> Unit,
 ) {
+    val widePrimary = module == AppModule.REPEATING_DECIMAL || module == AppModule.RATIONALIZE
     val rows = listOf(
         listOf("7", "8", "9", "÷"),
         listOf("4", "5", "6", "×"),
@@ -430,14 +550,14 @@ private fun NumericArithmeticPad(
                 style = KeyStyle.DIGIT,
                 onClick = { onInsert("0", 0) },
                 height = numHeight,
-                modifier = Modifier.weight(1f).testTag("key_0"),
+                modifier = Modifier.weight(if (widePrimary) 0.88f else 1f).testTag("key_0"),
             )
             TextKeyButton(
                 label = ".",
                 style = KeyStyle.DIGIT,
                 onClick = { onInsert(".", 0) },
                 height = numHeight,
-                modifier = Modifier.weight(1f).testTag("key_dot"),
+                modifier = Modifier.weight(if (widePrimary) 0.82f else 1f).testTag("key_dot"),
             )
             TextKeyButton(
                 label = primaryLabel,
@@ -445,14 +565,14 @@ private fun NumericArithmeticPad(
                 isPersianText = module != AppModule.CALCULATOR,
                 onClick = onPrimaryAction,
                 height = numHeight,
-                modifier = Modifier.weight(1f).testTag(primaryTestTag),
+                modifier = Modifier.weight(if (widePrimary) 1.42f else 1f).testTag(primaryTestTag),
             )
             TextKeyButton(
                 label = "+",
                 style = KeyStyle.OPERATOR,
                 onClick = { onInsert("+", 0) },
                 height = numHeight,
-                modifier = Modifier.weight(1f).testTag("key_+"),
+                modifier = Modifier.weight(if (widePrimary) 0.88f else 1f).testTag("key_+"),
             )
         }
     }
@@ -534,7 +654,7 @@ private fun TextKeyButton(
         border = BorderStroke(1.dp, borderColor),
     ) {
         androidx.compose.foundation.layout.Box(
-            modifier = if (minWidth != null) Modifier.padding(horizontal = 12.dp) else Modifier,
+            modifier = if (minWidth != null) Modifier.padding(horizontal = 12.dp) else Modifier.padding(horizontal = 4.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -545,7 +665,7 @@ private fun TextKeyButton(
                 } else {
                     FontWeight.Medium
                 },
-                fontSize = if (isPersianText) 12.sp else 15.sp,
+                fontSize = if (isPersianText) 11.sp else 15.sp,
                 maxLines = 1,
             )
         }
