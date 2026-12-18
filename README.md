@@ -1,15 +1,14 @@
 ***THIS ANDROID PROJECT WAS VIBECODED*** 
 (sorry pal)
 ***این پروژه وایبکد شدست***
+# EMOM — ابزار چندکاره عملیات ریاضی
+### Educational Mathematics Operations MultiTool
 
-# ابزار ریاضی پایه نهم | Grade 9 Mathematics Toolkit
+**نسخه فعلی: `v0.3.0-alpha`**
 
-> [!IMPORTANT]
-> این پروژه یک اپلیکیشن اندرویدی ریاضی است که با تمرکز بر دانش‌آموزان پایه نهم و سطح ریاضی مدارس سمپاد توسعه داده شده است.
->
-> این برنامه کاملاً آفلاین است و برای استفاده از هیچ‌یک از امکانات خود به اینترنت نیاز ندارد.
+EMOM یک اپلیکیشن اندرویدی برای جمع‌آوری ابزارهای مختلف ریاضی در یک محیط ساده و کاربردی است. این برنامه با تمرکز بر دانش‌آموزان پایه نهم و سطح ریاضی مدارس سمپاد توسعه داده شده است.
 
-**توسعه‌دهنده: Danial**
+> **وضعیت انتشار:** نسخه `v0.3.0-alpha` یک نسخه آزمایشی است و ممکن است شامل ایرادها یا محدودیت‌هایی باشد.
 
 ---
 
@@ -20,88 +19,83 @@
   - [ماشین‌حساب علمی](#ماشین‌حساب-علمی)
   - [حل‌کننده جبر](#حلکننده-جبر)
   - [تجسم مجموعه‌ها](#تجسم-مجموعهها)
-- [طراحی و رابط کاربری](#طراحی-و-رابط-کاربری)
+  - [تبدیل اعشار متناوب به کسر](#تبدیل-اعشار-متناوب-به-کسر)
+  - [گویا کردن مخرج](#گویا-کردن-مخرج)
+- [رابط کاربری](#رابط-کاربری)
 - [حریم خصوصی و آفلاین بودن](#حریم-خصوصی-و-آفلاین-بودن)
 - [فناوری‌ها](#فناوریها)
 - [نصب](#نصب)
 - [ساخت از سورس](#ساخت-از-سورس)
-- [وضعیت پروژه](#وضعیت-پروژه)
 - [مجوز](#مجوز)
 
 ---
 
 ## معرفی پروژه
 
-این برنامه با هدف فراهم کردن مجموعه‌ای از ابزارهای ریاضی در یک محیط ساده، سریع و کاربردی ساخته شده است.
+EMOM تلاش می‌کند ابزارهای پرکاربرد ریاضی را در یک اپلیکیشن واحد گردآوری کند تا انجام محاسبات و بررسی مسائل ریاضی ساده‌تر شود.
 
 | ویژگی | توضیحات |
 |---|---|
 | پلتفرم | Android |
 | زبان برنامه‌نویسی | Kotlin |
 | زبان رابط کاربری | فارسی |
-| نوع برنامه | ابزار آموزشی ریاضی |
+| نوع برنامه | ابزار چندکاره آموزشی ریاضی |
+| نسخه | `v0.3.0-alpha` |
 | اتصال به اینترنت | کاملاً آفلاین |
-
----
 
 ## امکانات
 
 ### ماشین‌حساب علمی
 
-- [x] محاسبات علمی و ریاضی
-- [x] پشتیبانی از کسرها و اعداد اعشاری
-- [x] نمایش نماد علمی
-- [x] تاریخچه محاسبات
+- انجام محاسبات علمی و ریاضی
+- پشتیبانی از کسرها و اعداد اعشاری
+- نمایش نماد علمی
+- تاریخچه محاسبات
 
 ### حل‌کننده جبر
 
-| قابلیت | توضیحات |
-|---|---|
-| معادلات خطی | حل معادلات خطی |
-| دستگاه معادلات | دو و سه مجهولی |
-| معادلات قدر مطلق | حل معادلات شامل قدر مطلق |
-| معادلات گویا | حل معادلات شامل کسرهای جبری |
-| ساده‌سازی | ساده‌سازی عبارات جبری |
-| بسط | بسط عبارات چندجمله‌ای |
-| تجزیه | تجزیه عبارات چندجمله‌ای |
-| جایگذاری | جایگذاری مقادیر در عبارات |
-| چندین جواب | پشتیبانی از پاسخ‌های متعدد |
-| مراحل حل | نمایش اختیاری مراحل حل |
+- حل معادلات خطی
+- ساده‌سازی عبارات جبری
+- بسط و تجزیه عبارات چندجمله‌ای
+- جایگذاری مقادیر در عبارات
+- پشتیبانی از جواب‌های متعدد در مسائل مربوط
+- نمایش اختیاری مراحل حل
 
-> [!NOTE]
-> حل نامعادلات و حل معادلات درجه دوم و بالاتر پشتیبانی نمی‌شود. محاسبات بر اساس اعداد حقیقی انجام می‌شوند.
+> **محدودیت‌ها:** حل نامعادلات و معادلات درجه دوم و بالاتر پشتیبانی نمی‌شود. محاسبات بر اساس اعداد حقیقی انجام می‌شوند.
 
 ### تجسم مجموعه‌ها
 
-- [x] نمایش مجموعه‌های ریاضی
-- [x] نمایش بازه‌ها
-- [x] تجسم مجموعه‌ها روی محور اعداد حقیقی
-- [x] تعامل با محور اعداد حقیقی
+- نمایش مجموعه‌های ریاضی
+- نمایش بازه‌ها
+- تجسم مجموعه‌ها روی محور اعداد حقیقی
+- تعامل با محور اعداد حقیقی
 
----
+### تبدیل اعشار متناوب به کسر
 
-## طراحی و رابط کاربری
+تبدیل اعداد اعشاری متناوب به شکل کسری معادل آن‌ها.
 
-- رابط کاربری فارسی و راست‌چین (RTL)
+### گویا کردن مخرج
+
+تبدیل کسرهایی با مخرج رادیکالی به شکل معادل با مخرج گویا.
+
+## رابط کاربری
+
+- داشبورد با کارت‌های دسترسی به ابزارها
+- رابط فارسی و راست‌چین (RTL)
 - استفاده از اعداد انگلیسی
 - تم مشکی، قرمز و سفید
 - صفحه‌بندی سازگار با اندازه‌های مختلف صفحه‌نمایش
 - صفحه‌کلید ریاضی اختصاصی
 
----
-
 ## حریم خصوصی و آفلاین بودن
 
-> [!IMPORTANT]
-> **این برنامه برای کار کردن به اینترنت نیاز ندارد.**
+EMOM برای عملکرد خود به اینترنت نیاز ندارد.
 
 - بدون نیاز به اینترنت
-- بدون نیاز به ثبت‌نام یا ورود
+- بدون ثبت‌نام یا ورود
 - بدون تبلیغات
 - ذخیره‌سازی محلی اطلاعات و تاریخچه
 - انجام محاسبات روی دستگاه
-
----
 
 ## فناوری‌ها
 
@@ -111,26 +105,22 @@
 | Android | پلتفرم |
 | Android Studio | محیط توسعه |
 
----
-
 ## نصب
 
-1. وارد بخش [Releases](../../releases) مخزن شوید.
-2. آخرین نسخه APK را دریافت کنید.
+1. وارد بخش [Releases](https://github.com/DanialNK/9th-grade-advanced-math-android-app/releases) شوید.
+2. فایل APK نسخه موردنظر را دریافت کنید.
 3. فایل APK را روی دستگاه اندرویدی خود نصب کنید.
 4. برنامه را اجرا کنید.
 
----
-
 ## ساخت از سورس
 
-ابتدا مخزن را دریافت کنید:
+مخزن را دریافت کنید:
 
 ```bash
-git clone https://github.com/DanialNK/9th-grade-advanced-math-android-app
+git clone https://github.com/DanialNK/9th-grade-advanced-math-android-app.git
 ```
 
-سپس پروژه را در Android Studio باز کنید.
+پروژه را در Android Studio باز کنید.
 
 برای ساخت APK در ویندوز:
 
@@ -144,20 +134,6 @@ git clone https://github.com/DanialNK/9th-grade-advanced-math-android-app
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
----
-
-## وضعیت پروژه
-
-| بخش | وضعیت |
-|---|---|
-| ماشین‌حساب علمی | تکمیل‌شده |
-| حل‌کننده جبر | تکمیل‌شده |
-| تجسم مجموعه‌ها | تکمیل‌شده |
-| پشتیبانی آفلاین | تکمیل‌شده |
-| نسخه عمومی | در انتظار انتشار |
-
----
-
 ## مجوز
 
 این پروژه تحت مجوز **MIT License** منتشر شده است.
@@ -168,16 +144,13 @@ Copyright (c) 2026 Danial
 
 ---
 
-# Grade 9 Mathematics Toolkit
+# EMOM — Educational Mathematics Operations MultiTool
 
-> [!IMPORTANT]
-> A native Android mathematics application designed for Iranian ninth-grade students, with a focus on Sampad-level mathematics.
->
-> **Completely offline. No internet connection is required.**
+**Current version: `v0.3.0-alpha`**
 
-**Developed by Danial.**
+EMOM is an Android application that brings multiple mathematical tools together in one accessible place. It is designed with Iranian ninth-grade students and Sampad-level mathematics in mind.
 
----
+> **Release status:** `v0.3.0-alpha` is a pre-release version. Bugs and limitations may still exist.
 
 ## Table of Contents
 
@@ -186,88 +159,81 @@ Copyright (c) 2026 Danial
   - [Scientific Calculator](#scientific-calculator)
   - [Algebra Solver](#algebra-solver)
   - [Set Visualizer](#set-visualizer)
-- [Design and UI](#design-and-ui)
+  - [Repeating Decimal to Fraction](#repeating-decimal-to-fraction)
+  - [Rationalize Denominator](#rationalize-denominator)
+- [User Interface](#user-interface)
 - [Privacy and Offline Functionality](#privacy-and-offline-functionality)
 - [Technology Stack](#technology-stack)
-- [Installation](#installation)
+- [Installation](#installation-1)
 - [Building from Source](#building-from-source)
-- [Project Status](#project-status)
 - [License](#license)
-
----
 
 ## Overview
 
-This project brings together several mathematical tools in one simple and accessible Android application.
+EMOM aims to make mathematical calculations and problem-solving more accessible by combining several useful tools in one application.
 
 | Property | Details |
 |---|---|
 | Platform | Android |
 | Programming Language | Kotlin |
 | Interface Language | Persian |
-| Application Type | Educational Mathematics Toolkit |
+| Application Type | Educational Mathematics MultiTool |
+| Version | `v0.3.0-alpha` |
 | Internet Requirement | Fully Offline |
-
----
 
 ## Features
 
 ### Scientific Calculator
 
-- [x] Scientific and mathematical calculations
-- [x] Fraction and decimal support
-- [x] Scientific notation
-- [x] Calculation history
+- Scientific and mathematical calculations
+- Fraction and decimal support
+- Scientific notation
+- Calculation history
 
 ### Algebra Solver
 
-| Feature | Description |
-|---|---|
-| Linear Equations | Solve linear equations |
-| Systems of Equations | Two and three variables |
-| Absolute-Value Equations | Solve equations containing absolute values |
-| Rational Equations | Solve equations containing algebraic fractions |
-| Simplification | Simplify algebraic expressions |
-| Expansion | Expand polynomial expressions |
-| Factorization | Factor polynomial expressions |
-| Substitution | Substitute values into expressions |
-| Multiple Solutions | Support multiple valid answers |
-| Solution Steps | Optional step-by-step explanations |
+- Linear equation solving
+- Algebraic expression simplification
+- Polynomial expansion and factorization
+- Substitution of values into expressions
+- Support for multiple solutions where applicable
+- Optional step-by-step explanations
 
-> [!NOTE]
-> Inequalities and quadratic or higher-degree equation solving are not supported. Calculations use real numbers only.
+> **Limitations:** Inequalities and quadratic or higher-degree equation solving are not supported. Calculations use real numbers only.
 
 ### Set Visualizer
 
-- [x] Mathematical set visualization
-- [x] Interval representation
-- [x] Real number line visualization
-- [x] Interactive real number line
+- Mathematical set visualization
+- Interval representation
+- Real number line visualization
+- Interactive number line
 
----
+### Repeating Decimal to Fraction
 
-## Design and UI
+Converts repeating decimal numbers into their equivalent fractional forms.
 
+### Rationalize Denominator
+
+Transforms fractions with radical denominators into equivalent fractions with rational denominators.
+
+## User Interface
+
+- Dashboard with tool-access cards
 - Persian right-to-left (RTL) interface
 - English numerical digits
 - Black, red, and white color scheme
 - Responsive layouts for different screen sizes
 - Custom mathematical keyboard
 
----
-
 ## Privacy and Offline Functionality
 
-> [!IMPORTANT]
-> **The application does not require an internet connection to function.**
+EMOM does not require an internet connection to function.
 
 - No internet connection required
 - No registration or login
 - No advertisements
 - Local data and history storage
 - All calculations performed on-device
-
----
 
 ## Technology Stack
 
@@ -277,23 +243,19 @@ This project brings together several mathematical tools in one simple and access
 | Android | Platform |
 | Android Studio | Development Environment |
 
----
-
 ## Installation
 
-1. Navigate to the repository's [Releases](../../releases) section.
-2. Download the latest APK.
+1. Visit the repository's [Releases](https://github.com/DanialNK/9th-grade-advanced-math-android-app/releases) section.
+2. Download the APK for the desired version.
 3. Install the APK on your Android device.
 4. Launch the application.
-
----
 
 ## Building from Source
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/DanialNK/9th-grade-advanced-math-android-app
+git clone https://github.com/DanialNK/9th-grade-advanced-math-android-app.git
 ```
 
 Open the project in Android Studio.
@@ -303,6 +265,20 @@ Build the APK on Windows:
 ```powershell
 .\gradlew.bat assembleDebug
 ```
+
+The generated APK can be found at:
+
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+## License
+
+This project is licensed under the **MIT License**.
+
+Copyright (c) 2026 Danial
+
+See the [LICENSE](LICENSE) file for details.
 
 The generated APK can be found at:
 
